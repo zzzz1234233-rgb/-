@@ -1,0 +1,39 @@
+import telebot
+from telebot import types
+import os
+
+# ضع توكن بوتك هنا
+TOKEN = '7634599469:AAExnEbJPAETMtzBFT5KGvQoGdD6DpXC6hE'
+MY_USER = 'x12310'
+
+bot = telebot.TeleBot(TOKEN)
+
+# أزرار الشحن الأربعة كما طلبت
+def payment_menu():
+    markup = types.InlineKeyboardMarkup(row_width=1)
+    markup.add(
+        types.InlineKeyboardButton("📲 آسياسيل تحويل", callback_data="p_asia"),
+        types.InlineKeyboardButton("💸 زين كاش", callback_data="p_zain"),
+        types.InlineKeyboardButton("💳 ماستر كارد", callback_data="p_master"),
+        types.InlineKeyboardButton("👤 عبر الوكيل المعتمد", callback_data="p_agent")
+    )
+    return markup
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    markup.add("📋 قائمة الخدمات", "💳 شحن رصيد")
+    markup.add("👨‍💻 المطور")
+    bot.send_message(message.chat.id, f"✅ البوت شغال مجاناً 24 ساعة!\nالمطور: @{MY_USER}", reply_markup=markup)
+
+@bot.message_handler(func=lambda m: m.text == "💳 شحن رصيد")
+def charge(message):
+    bot.send_message(message.chat.id, "اختر طريقة الشحن:", reply_markup=payment_menu())
+
+@bot.callback_query_handler(func=lambda call: True)
+def callback(call):
+    bot.answer_callback_query(call.id)
+    bot.send_message(call.message.chat.id, f"إرسال إثبات الشحن إلى: @{MY_USER}")
+
+# هذه الدالة تجعل البوت لا يستهلك إنترنت كثيراً في السيرفرات المجانية
+bot.infinity_polling(timeout=10, long_polling_timeout=5)
